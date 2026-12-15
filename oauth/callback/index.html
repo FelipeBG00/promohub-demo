@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -8,6 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
 
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
     <title>PromoHub Brasil | Autenticação</title>
 
     <style>
@@ -95,6 +95,8 @@
             Página de retorno da autenticação do PromoHub.
         </p>
 
+        <button id="copy" hidden style="padding:12px; margin:12px; cursor:pointer">Copiar retorno OAuth</button>
+        <textarea id="manual" hidden readonly rows="5" style="width:100%" aria-label="Retorno OAuth"></textarea>
         <div class="footer">
             PromoHub Brasil — Projeto independente
         </div>
@@ -131,14 +133,26 @@
                     "A autorização não foi concluída. " +
                     "Retorne ao PromoHub e tente novamente.";
 
-            } else if (code && state) {
+            } else if (code && state && params.getAll("code").length === 1 && params.getAll("state").length === 1 && /^[A-Za-z0-9_-]{43}$/.test(state) && /^[!-~]{1,4096}$/.test(code)) {
 
                 status.textContent = "Retorno recebido";
 
-                message.textContent =
-                    "O retorno da autorização foi recebido, " +
-                    "mas a integração com o backend ainda " +
-                    "não está habilitada.";
+                message.textContent = "Copie o retorno e cole apenas no Swagger local do PromoHub. Não compartilhe este conteúdo.";
+                const button = document.getElementById("copy");
+                const manual = document.getElementById("manual");
+                const payload = JSON.stringify({code, state});
+                button.hidden = false;
+                button.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(payload);
+                        message.textContent = "Copiado. Cole no endpoint callback local e feche esta página.";
+                    } catch {
+                        manual.hidden = false;
+                        manual.value = payload;
+                        manual.select();
+                    }
+                });
+                window.addEventListener("pagehide", () => { manual.value = ""; });
 
             } else if (code || state) {
 
