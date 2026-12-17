@@ -1,181 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="referrer" content="no-referrer">
-
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-    <title>PromoHub Brasil | Autenticação</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #080f20;
-            color: #ffffff;
-            font-family: Arial, sans-serif;
-            padding: 24px;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 520px;
-            padding: 40px;
-            background: #111c30;
-            border: 1px solid #243349;
-            border-radius: 20px;
-            text-align: center;
-        }
-
-        .logo {
-            font-size: 36px;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .logo span {
-            color: #34e8a3;
-        }
-
-        .subtitle {
-            color: #94a3b8;
-            font-size: 14px;
-            letter-spacing: 3px;
-        }
-
-        .status {
-            margin: 32px 0 20px;
-            font-size: 22px;
-            color: #34e8a3;
-        }
-
-        .message {
-            color: #b8c5d6;
-            font-size: 15px;
-            line-height: 1.7;
-        }
-
-        .footer {
-            margin-top: 32px;
-            padding-top: 20px;
-            border-top: 1px solid #243349;
-            font-size: 12px;
-            color: #94a3b8;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hkC3RK0Tqn655ChpiVs0bN+jOZvnLApJ3gCPvWufgwY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>PromoHub Brasil | Autorização</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#080f20;color:#e5edf7;font:16px system-ui,sans-serif}
+main{width:min(100%,520px);padding:36px;border:1px solid #243349;border-radius:20px;background:#111c30}
+h1{font-size:36px;letter-spacing:-1px;margin:0}h1 span{color:#34e8a3}
+p{line-height:1.6;color:#b9c7da}button{background:#34e8a3;color:#071d16;border:0;border-radius:10px;padding:14px 20px;font:inherit;font-weight:700;cursor:pointer;width:100%}
+textarea{width:100%;margin-top:12px;min-height:86px;background:#080f20;color:white;border:1px solid #536174;border-radius:8px;padding:12px}
+small{color:#a0afc3;line-height:1.5;display:block;margin-top:18px}[hidden]{display:none!important}
+</style>
 </head>
-
-<body>
-
-    <main class="container">
-
-        <div class="logo">
-            Promo<span>Hub</span>
-        </div>
-
-        <div class="subtitle">
-            BRASIL
-        </div>
-
-        <h1 class="status" id="status">
-            Callback OAuth
-        </h1>
-
-        <p class="message" id="message">
-            Página de retorno da autenticação do PromoHub.
-        </p>
-
-        <button id="copy" hidden style="padding:12px; margin:12px; cursor:pointer">Copiar retorno OAuth</button>
-        <textarea id="manual" hidden readonly rows="5" style="width:100%" aria-label="Retorno OAuth"></textarea>
-        <div class="footer">
-            PromoHub Brasil — Projeto independente
-        </div>
-
-    </main>
-
-    <script>
-        (() => {
-
-            const params = new URLSearchParams(
-                window.location.search
-            );
-
-            const code = params.get("code");
-            const state = params.get("state");
-            const error = params.get("error");
-
-            const status = document.getElementById("status");
-            const message = document.getElementById("message");
-
-            // Remove os parâmetros sensíveis da URL visível.
-            window.history.replaceState(
-                null,
-                "",
-                window.location.pathname
-            );
-
-            if (error) {
-
-                status.textContent = "Autorização interrompida";
-                status.style.color = "#f87171";
-
-                message.textContent =
-                    "A autorização não foi concluída. " +
-                    "Retorne ao PromoHub e tente novamente.";
-
-            } else if (code && state && params.getAll("code").length === 1 && params.getAll("state").length === 1 && /^[A-Za-z0-9_-]{43}$/.test(state) && /^[!-~]{1,4096}$/.test(code)) {
-
-                status.textContent = "Retorno recebido";
-
-                message.textContent = "Copie o retorno e cole apenas no Swagger local do PromoHub. Não compartilhe este conteúdo.";
-                const button = document.getElementById("copy");
-                const manual = document.getElementById("manual");
-                const payload = JSON.stringify({code, state});
-                button.hidden = false;
-                button.addEventListener("click", async () => {
-                    try {
-                        await navigator.clipboard.writeText(payload);
-                        message.textContent = "Copiado. Cole no endpoint callback local e feche esta página.";
-                    } catch {
-                        manual.hidden = false;
-                        manual.value = payload;
-                        manual.select();
-                    }
-                });
-                window.addEventListener("pagehide", () => { manual.value = ""; });
-
-            } else if (code || state) {
-
-                status.textContent = "Retorno incompleto";
-                status.style.color = "#f87171";
-
-                message.textContent =
-                    "Os parâmetros de autenticação estão incompletos.";
-
-            } else {
-
-                status.textContent = "Callback disponível";
-
-                message.textContent =
-                    "Esta página está preparada para receber " +
-                    "o retorno da autorização do Mercado Livre. " +
-                    "A integração está em desenvolvimento.";
-
-            }
-
-        })();
-    </script>
-
-</body>
-
-</html>
+<body><main><h1>Promo<span>Hub</span></h1>
+<p>Brasil · Autorização Mercado Livre</p>
+<p id="status" role="status">Aguardando retorno da autorização.</p>
+<button id="copy" type="button" hidden>Copiar retorno temporário</button>
+<textarea id="fallback" aria-label="Retorno temporário para cópia manual" readonly hidden></textarea>
+<small>Não compartilhe o retorno. Ele não é um token de acesso. A página não solicita chaves ou senhas e não confirma a conexão por si só.</small>
+<noscript>Ative JavaScript para processar o retorno. Não compartilhe a URL.</noscript>
+</main><script>(() => {
+  'use strict';
+  let payload = null;
+  const params = new URLSearchParams(window.location.search);
+  try {
+    history.replaceState(null, '', window.location.pathname);
+  } catch (_) {
+    document.getElementById('status').textContent = 'Não foi possível limpar a URL. Feche esta página e reinicie a autorização.';
+    return;
+  }
+  const codes = params.getAll('code');
+  const states = params.getAll('state');
+  const status = document.getElementById('status');
+  const copy = document.getElementById('copy');
+  const fallback = document.getElementById('fallback');
+  if (params.has('error') || codes.length !== 1 || states.length !== 1 ||
+      !/^[!-~]{1,4096}$/.test(codes[0]) || !/^[A-Za-z0-9_-]{43}$/.test(states[0])) {
+    status.textContent = 'Nenhuma autorização válida recebida. Inicie o processo pelo PromoHub local.';
+    return;
+  }
+  payload = JSON.stringify({code: codes[0], state: states[0]});
+  status.textContent = 'Retorno recebido. Conclua a autorização no PromoHub local.';
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    if (!payload) return;
+    try {
+      await navigator.clipboard.writeText(payload);
+      payload = null;
+      copy.hidden = true;
+      fallback.value = '';
+      fallback.hidden = true;
+      status.textContent = 'Copiado. Cole no terminal local, pressione Enter e feche esta página.';
+    } catch (_) {
+      fallback.value = payload;
+      fallback.hidden = false;
+      fallback.focus();
+      fallback.select();
+      status.textContent = 'Copie o texto selecionado manualmente e cole no terminal local.';
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    payload = null;
+    fallback.value = '';
+  });
+})();</script></body></html>
